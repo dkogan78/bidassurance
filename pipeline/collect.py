@@ -1,7 +1,7 @@
-"""Refresh the embedded TPWD snapshot. Run with Python 3.10+."""
-import json, re, sys, time
+"""Collect public HVAC notices and publish a versioned JSON snapshot."""
+import re, sys, time
 from datetime import datetime, timezone
-from pathlib import Path
+from publish import publish
 from urllib.request import Request, urlopen
 from urllib.robotparser import RobotFileParser
 from lxml import html
@@ -86,15 +86,7 @@ def main():
     if errors:
         sys.exit('Refresh incomplete. Previous snapshot retained.')
     data = dict(checked=datetime.now(timezone.utc).isoformat(), sources=sources,rows=merge(rows))
-    target = Path(__file__).with_name('index.html')
-    payload = json.dumps(data,ensure_ascii=True).replace('<',r'\u003c')
-    result,n = re.subn(r'(<script id="feed" type="application/json">).*?(</script>)',
-                       lambda m:m[1]+payload+m[2],target.read_text(encoding='utf8'),flags=re.S)
-    if n!=1:
-        sys.exit('Missing feed container')
-    temp=target.with_suffix('.tmp')
-    temp.write_text(result,encoding='utf8')
-    temp.replace(target)
+    publish(data)
     alert(data['rows'])
     print(len(data['rows']),'unique notices')
 

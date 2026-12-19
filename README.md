@@ -1,28 +1,73 @@
 # BidAssurance
 
-A contractor-side prototype for finding local HVAC work and quoting jobs.
+A contractor workspace for exploring HVAC work, saving jobs and preparing quotes. The Austin job board uses fictional listings and browser-local bids. Public bids shows collected procurement notices. Follow the issuer's instructions to bid on real work.
 
-![Austin demo board](preview.png)
+![Contractor dashboard](preview.png)
 
-Open index.html in a browser. Filter by service and distance, open a listing and enter a price and start date. Use My bids to revise or withdraw a proposal.
+## Architecture
 
-Six fictional jobs use sample distances from downtown Austin. Bids are saved in browser local storage when available. There is no server, customer delivery or account system. Use sample data only.
+```text
+TPWD / SAM.gov / RSS
+        │
+        ▼
+pipeline/collect.py ── validates and replaces ──► data/opportunities.json
+        │                                                 │ read only
+        └── optional SMTP digest                           ▼
+                                           GET /api/v1/opportunities
+                                                         │
+                                              webapp/static/ dashboard
+```
 
-## Public bids
+The web server uses only the Python standard library. The one-shot collector runs independently, even when the app is stopped. The checked-in snapshot lets you start offline. A failed collection or validation leaves the prior feed available. Delivery failures occur after publication. Refresh feed retrieves the latest snapshot without running the scraper.
 
-Open Public bids for a separate Texas-wide snapshot. Select Past deadlines to inspect historical matches. Search covers the displayed excerpt, trade and ID. Verify details and submit on the issuer's website. These listings do not use the simulated bid form.
+## Run on Windows
 
-### Refresh on Windows
+Use Python 3.10 or newer. From the repository root, double-click start.cmd or run the following command, then open [localhost:8080](http://localhost:8080).
 
-Extract the ZIP and install Python 3.10+ with the Python launcher. In PowerShell in the extracted folder, run once:
+```powershell
+py -3 webapp/server.py
+```
 
-    py -3 -m pip install -r requirements.txt
+In a separate terminal, install the pipeline dependencies and collect notices.
 
-Double-click refresh.cmd to fetch all enabled boards and open the updated index.html. On other systems use python3 -m pip install -r requirements.txt and python3 collect.py. Reload any open tab. A hosted copy requires redeploying the updated HTML.
+```powershell
+py -3 -m pip install -r pipeline/requirements.txt
+py -3 pipeline/collect.py
+```
 
-### Sources and coverage
+Use pipeline/refresh.cmd for repeat runs. On macOS or Linux substitute python3 for py -3.
 
-The default collector checks robots.txt and reads Texas Parks and Wildlife construction, services and goods boards. It matches HVAC terms in HTML, skips unnumbered matches, merges TPWD IDs and embeds the latest results in index.html. If a configured request fails the previous snapshot stays in place. Past notices disappear when removed by the issuer. Format changes, addenda, PDF-only work and missing dates can affect results. Check the source before bidding.
+## Docker Compose
+
+```sh
+docker compose up -d webapp
+docker compose run --rm --build ingestion
+docker compose down
+```
+
+The containers share only the data directory. The web mount is read-only. Docker defaults to TPWD only. Use the native collector for persisted email delivery history and the Windows schedule.
+
+## Feed contract
+
+GET /api/v1/opportunities returns JSON with version 1, checked (UTC timestamp), sources (successful board names) and rows. Each row includes id, trade, excerpt, url (HTTPS), due (YYYY-MM-DD or empty) and zips (five-digit strings). Set BID_DATA_DIR to the same absolute directory in both processes to move the feed. A missing feed returns HTTP 503. Only the dashboard assets and feed are served.
+
+The three default boards belong to Texas Parks and Wildlife. The collector checks robots.txt and scans HTML for HVAC keywords. It can miss PDF-only details and changed layouts. Verify ZIPs, closing times and addenda with the issuer. Manual portal links are separate from collected notices.
+
+This is a local prototype without shared accounts or real bid delivery. Keep the server on localhost. Never publish private feed content or commit secrets.
+
+## Tests
+
+Run from the repository root with the web app running for the browser check.
+
+```powershell
+py -3 pipeline/test_collect.py
+py -3 pipeline/test_publish.py
+py -3 -m pip install playwright
+py -3 -m playwright install chromium
+py -3 tests/browser.py
+```
+
+## Optional integrations
 
 Set optional environment variables outside the repository. Restart your terminal after changing Windows user variables. Do not commit credentials.
 
@@ -32,8 +77,7 @@ Set optional environment variables outside the repository. Restart your terminal
 
 ### Daily local refresh and alerts
 
-After a successful manual refresh, run `./schedule.ps1` in Windows PowerShell from the extracted folder. It registers BidAssuranceDaily for 7 AM local time under your logged-in account. Keep the folder in place. Inspect Last Run Result in Task Scheduler and remove the task there to stop it.
+After a successful manual refresh, run `./pipeline/schedule.ps1` in Windows PowerShell from the repository root. It registers BidAssuranceDaily for 7 AM local time under your logged-in account. Keep the folder in place. Inspect Last Run Result in Task Scheduler and remove the task there to stop it.
 
-Email is off by default. For a single recipient configure Windows user environment variables ALERT_TO, SMTP_FROM, SMTP_HOST, SMTP_USER and SMTP_PASSWORD (use a dedicated app password, implicit TLS port 465). Local environment variables are readable by processes running as you. Set ALERT_ZIPS to comma-separated five-digit ZIPs or leave blank for all. Browser filters do not change alerts. Run refresh.cmd to send the first matching digest. Only deadlines after today in Central time qualify. Successful sends record ID and deadline in .sent.json beside the app. Removing that file resets delivery history.
+Email is off by default. For a single recipient configure Windows user environment variables ALERT_TO, SMTP_FROM, SMTP_HOST, SMTP_USER and SMTP_PASSWORD (use a dedicated app password, implicit TLS port 465). Local environment variables are readable by processes running as you. Set ALERT_ZIPS to comma-separated five-digit ZIPs or leave blank for all. Browser filters do not change alerts. Run pipeline/refresh.cmd to send the first matching digest. Only deadlines after today in Central time qualify. Successful sends record ID and deadline in .sent.json in the pipeline directory. Removing that file resets delivery history.
 
-Run `py -3 test_collect.py` for offline fixture checks. These do not send mail or call SAM.gov.

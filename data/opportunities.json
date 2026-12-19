@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "checked": "2026-12-19T21:44:16.897270+00:00",
+  "sources": [
+    "construction",
+    "services",
+    "goods_or_commodities"
+  ],
+  "rows": [
+    {
+      "id": "802-27-86722",
+      "trade": "HVAC",
+      "excerpt": "\u2026qualified Contractor to replace the existing HVAC systems for Park Store and the Exhibit Room at Bentsen-Rio Grande State Park located in Hildalgo County, Texas\u2026",
+      "due": "2026-12-07",
+      "zips": [],
+      "url": "https://tpwd.texas.gov/business/bidops/current_bid_opportunities/construction/"
+    }
+  ]
+}

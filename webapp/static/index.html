@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BidAssurance</title>
+<link rel="stylesheet" href="/styles.css">
+<header><nav><b class="brand"><svg width="34" height="36" viewBox="0 0 34 36"><path fill="#087763" d="M1 5L17 0 33 5V17Q32 28 17 36Q2 28 1 17Z"/><path d="M8 17L15 23 26 11" fill="none" stroke="white" stroke-width="4"/></svg>BidAssurance</b>
+<div class="tabs"><small>WORKSPACE</small><button id="find">Find jobs</button> <button id="publicBtn">Public bids</button> <button id="mine">My bids</button></div><div class="identity"><b>AT</b><span>Austin HVAC<br><small>Contractor demo</small></span></div></nav></header>
+<main id="board">
+<div class="hero"><small>AUSTIN, TEXAS &nbsp; / &nbsp; DEMO</small><h1 id="heading"></h1><p>Explore sample projects and prepare bids in this browser.</p>
+<svg viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="81"/><circle cx="100" cy="100" r="10"/><g id="blade"><path d="M94 91Q48 18 119 24Q155 31 131 52Q110 66 105 91Z" fill="#255468"/></g><use href="#blade" transform="rotate(90 100 100)"/><use href="#blade" transform="rotate(180 100 100)"/><use href="#blade" transform="rotate(270 100 100)"/></svg></div>
+<section class="metrics">
+<div>Listed jobs<strong id="available"></strong></div>
+<div>Saved jobs<strong id="savedCount"></strong></div>
+<div>Demo bids<strong id="bidCount"></strong></div>
+<div>Total quoted<strong id="quoted"></strong></div>
+</section>
+<form id="filters"><input type="search" id="query" placeholder="Search job or neighborhood" aria-label="Search jobs">
+<select id="type" aria-label="Service"><option value="">All services</option><option>Repair</option><option>Installation</option><option>Maintenance</option></select>
+<select id="radius" aria-label="Distance from downtown Austin"><option value="30">Within 30 mi</option><option value="15">Within 15 mi</option><option value="5">Within 5 mi</option></select><button type="button" id="savedOnly" aria-pressed="false">Saved only</button></form>
+<p id="notice" role="status"></p>
+<div class="line"><h2 id="count"></h2><small>Distance from downtown Austin</small></div>
+<div id="grid"></div>
+</main>
+<main hidden id="publicBoard">
+<div class="hero"><small>TEXAS · PUBLIC PROCUREMENT</small><h1>Public HVAC bids</h1><p>Public notices · Check the original listing before bidding</p></div>
+<div class="line sync"><p id="checked" role="status"></p><button id="reload">Refresh feed</button></div>
+<details style="margin:14px 0"><summary>Additional Texas bid portals · manual search</summary>
+<p><a href="https://www.austinisd.org/cp/bids">Austin ISD</a> · <a href="https://austinha.org/about-us/business-opportunities/en/">Austin Housing Authority</a> · <a href="https://www.sa.gov/Directory/Departments/Finance/About/Divisions/Procurement/Bidding-Contracting/Opportunities">San Antonio</a> · <a href="https://www.txsmartbuy.gov/esbd">Texas ESBD</a></p></details>
+<small>ZIP searches exclude notices without a matching published ZIP. Confirm the work site with the issuer.</small>
+<div class="line"><input id="place" type="search" placeholder="Search county, scope or ID" aria-label="Search notices" style="flex:1;min-width:210px">
+<input id="zip" inputmode="numeric" maxlength="5" placeholder="Exact ZIP" aria-label="Exact ZIP" style="width:125px"><select id="status" aria-label="Deadline filter"><option value="current">Upcoming &amp; unverified</option><option value="all">All notices</option><option value="past">Past deadlines</option></select></div>
+<h2 style="margin-top:18px" id="totals"></h2>
+<div id="results"></div>
+<p style="margin-top:20px" class="muted">Check deadlines, addenda and submission instructions on the original board. Search there by solicitation ID. Public bids must be submitted through the issuer.</p>
+</main>
+
+<dialog aria-labelledby="title"><form id="proposal">
+<div class="line"><span class="tag" id="service"></span><button type="button" id="closeBtn" aria-label="Close">✕</button></div>
+<h2 id="title"></h2><small id="where"></small><p id="scope"></p>
+<b id="budget"></b>
+<label>Your total bid (USD)<input required type="number" min="1" max="1000000" step=".01" id="amount" placeholder="Enter price"></label>
+<label>Earliest start date<input required type="date" id="start"></label>
+<label>Proposal notes<textarea id="notes" maxlength="1000" rows="3" placeholder="What does your price cover?"></textarea></label>
+<p><small>This demo will not contact a customer.</small></p>
+<div class="line"><button class="primary" id="submitBid"></button><button type="button" id="withdraw">Withdraw bid</button></div>
+</form></dialog>
+<script src="/app.js"></script>
+</html>
