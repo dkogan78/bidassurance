@@ -79,3 +79,15 @@ article.panel:hover{border-color:#93b9b3}
  .tabs{display:flex;flex-wrap:wrap}
  #filters>*{flex:1 1 140px}
 }
+body.login{padding:18px;min-height:100vh;display:grid;place-items:center;background:radial-gradient(ellipse at bottom right,#15635f,#10283e 70%)}
+.login main{width:min(420px,100%);padding:36px;border-radius:20px;background:white;box-shadow:0 20px 50px #01172955}
+.login h1{font-size:27px;margin-top:30px}
+.login p{color:#52667a;margin-bottom:24px}
+.login [role=alert]{color:#ac3824}
+.login a,.login button{display:block;text-align:center;width:100%;border:1px solid #cbd9e3;border-radius:9px;padding:13px;text-decoration:none;font-weight:600;color:#173751;margin:12px 0}
+.login a:hover{background:#e3f6f1;border-color:#087763}
+.login button:disabled{cursor:default;background:#f4f7fa;color:#596e82}
+.login small{display:block;margin-top:24px}
+.account{font-size:14px;overflow-wrap:anywhere}
+.account button{background:#fff;color:#123047;padding:6px 10px}
+@media(min-width:1000px){.account{margin-top:auto;display:grid;gap:12px}}

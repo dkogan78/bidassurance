@@ -1,3 +1,5 @@
+window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()})
+async function boot(){
 
 const $ = id => document.getElementById(id)
 const jobs = [
@@ -8,13 +10,30 @@ const jobs = [
  ['Uneven upstairs cooling','Cedar Park',21,'Repair','300–950','Two bedrooms receive little airflow. Inspect attic ducts and dampers.','Quote inspection and minor sealing separately in your notes.'],
  ['Seasonal AC tune-up','Round Rock',23,'Maintenance','150–300','Spring checkup for two residential systems. Weekday mornings preferred.','Include drain cleaning and thermostat checks. Owner supplies filters.']
 ]
-let bids={}, personal=false, selected
+let personal=false, selected
 const modal=document.querySelector('dialog')
-const key='bidassurance-austin-v1'
-try { bids=JSON.parse(localStorage.getItem(key)) || {} } catch {}
+const endpoint='/api/v1/workspace'
+const csrf=document.querySelector('[name=csrf]').value
+const response=await fetch(endpoint)
+if(!response.ok)throw Error()
+const initial=await response.json()
+const bids=initial.bids
+const saved=new Set(initial.saved)
+let pending=Promise.resolve()
+function persist(){
+ const body=JSON.stringify({bids,saved:[...saved]})
+ pending=pending.then(async()=>{
+  const result=await fetch(endpoint,{method:'POST',body,
+   headers:{'Content-Type':'application/json','X-CSRF-Token':csrf}})
+  if(result.status===401||result.status===403)location.replace('/login')
+  if(!result.ok)throw Error()
+  $('syncError').textContent=''
+ }).catch(()=>{
+  $('syncError').textContent='Changes could not be saved. Check your connection and try again.'
+ })
+ return pending
+}
 const money=n=>Number(n).toLocaleString('en-US',{style:'currency',currency:'USD'})
-let saved=new Set()
-try { saved=new Set(JSON.parse(localStorage.getItem('saved-v1')||'[]')) } catch {}
 function onlySaved(){return $('savedOnly').getAttribute('aria-pressed')==='true'}
 $('savedOnly').onclick=()=>{
  $('savedOnly').setAttribute('aria-pressed',!onlySaved())
@@ -52,7 +71,7 @@ function render(){
   star.onclick=()=>{
    if(saved.has(i))saved.delete(i)
    else saved.add(i)
-   try {localStorage.setItem('saved-v1',JSON.stringify([...saved]))}catch{}
+   persist()
    render()
   }
   card.firstElementChild.append(star)
@@ -97,8 +116,7 @@ function openJob(i){
 function save(message){
  modal.close()
  switchView(true)
- try{localStorage.setItem(key,JSON.stringify(bids))}
- catch{message+=' Browser storage unavailable. Changes last until reload.'}
+ persist()
  $('notice').textContent=message
 }
 $('proposal').onsubmit=e=>{
@@ -183,3 +201,6 @@ $('publicBtn').onclick=()=>{
 $('zip').oninput=publicResults
 $('place').oninput=publicResults
 $('status').onchange=publicResults
+
+}
+boot().catch(()=>{document.getElementById('syncError').textContent='Workspace unavailable. Reload to sign in again.'})

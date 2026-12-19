@@ -3,3 +3,7 @@ __pycache__/
 .sent.json
 .env*
 .venv/
+
+/private/
+*.sqlite3*
+*.p8

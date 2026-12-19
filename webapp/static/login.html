@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · BidAssurance</title>
+<link rel="stylesheet" href="/styles.css">
+<body class="login">
+<main>
+<b class="brand"><svg width="34" height="36" viewBox="0 0 34 36"><path fill="#087763" d="M1 5L17 0 33 5V17Q32 28 17 36Q2 28 1 17Z"/><path d="M8 17L15 23 26 11" fill="none" stroke="white" stroke-width="4"/></svg>BidAssurance</b>
+<h1>Contractor sign-in</h1>
+<p>Access your saved jobs and demo bids.</p>
+{% if failed %}<p role="alert">Sign-in failed or expired. Start again below.</p>{% endif %}
+{% for provider, ready in providers.items() %}
+{% if ready %}<a href="/auth/{{provider}}">{% else %}<button disabled>{% endif %}
+Continue with {{'LinkedIn' if provider=='linkedin' else provider.title()}}
+{% if ready %}</a>{% else %} · Setup required</button>{% endif %}
+{% endfor %}
+<small>Use the same provider each time to return to your workspace.</small>
+</main>
+</body>
+</html>

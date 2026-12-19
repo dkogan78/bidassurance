@@ -1,6 +1,6 @@
 # BidAssurance
 
-A contractor workspace for exploring HVAC work, saving jobs and preparing quotes. The Austin job board uses fictional listings and browser-local bids. Public bids shows collected procurement notices. Follow the issuer's instructions to bid on real work.
+A contractor workspace for exploring HVAC work, saving jobs and preparing quotes. The Austin job board uses fictional listings and account-specific demo bids. Public bids shows collected procurement notices. Follow the issuer's instructions to bid on real work.
 
 ![Contractor dashboard](preview.png)
 
@@ -18,13 +18,14 @@ pipeline/collect.py ── validates and replaces ──► data/opportunities.j
                                               webapp/static/ dashboard
 ```
 
-The web server uses only the Python standard library. The one-shot collector runs independently, even when the app is stopped. The checked-in snapshot lets you start offline. A failed collection or validation leaves the prior feed available. Delivery failures occur after publication. Refresh feed retrieves the latest snapshot without running the scraper.
+The Flask web app uses Waitress and SQLite. [Configure social sign-in](AUTH.md) before opening the dashboard. The one-shot collector runs independently, even when the app is stopped. The checked-in snapshot is available before your first collection. A failed collection or validation leaves the prior feed available. Delivery failures occur after publication. Refresh feed retrieves the latest snapshot without running the scraper.
 
 ## Run on Windows
 
-Use Python 3.10 or newer. From the repository root, double-click start.cmd or run the following command, then open [localhost:8080](http://localhost:8080).
+Use Python 3.10 or newer. Configure the provider environment variables in [AUTH.md](AUTH.md). From the repository root run the following commands, then open [localhost:8080](http://localhost:8080).
 
 ```powershell
+py -3 -m pip install -r webapp/requirements.txt
 py -3 webapp/server.py
 ```
 
@@ -40,7 +41,7 @@ Use pipeline/refresh.cmd for repeat runs. On macOS or Linux substitute python3 f
 ## Docker Compose
 
 ```sh
-docker compose up -d webapp
+docker compose up -d --build webapp
 docker compose run --rm --build ingestion
 docker compose down
 ```
@@ -49,21 +50,22 @@ The containers share only the data directory. The web mount is read-only. Docker
 
 ## Feed contract
 
-GET /api/v1/opportunities returns JSON with version 1, checked (UTC timestamp), sources (successful board names) and rows. Each row includes id, trade, excerpt, url (HTTPS), due (YYYY-MM-DD or empty) and zips (five-digit strings). Set BID_DATA_DIR to the same absolute directory in both processes to move the feed. A missing feed returns HTTP 503. Only the dashboard assets and feed are served.
+GET /api/v1/opportunities returns JSON with version 1, checked (UTC timestamp), sources (successful board names) and rows. Each row includes id, trade, excerpt, url (HTTPS), due (YYYY-MM-DD or empty) and zips (five-digit strings). Set BID_DATA_DIR to the same absolute directory in both processes to move the feed. A missing feed returns HTTP 503. The feed requires a session. GET and POST /api/v1/workspace read and save the current account’s jobs and demo bids.
 
 The three default boards belong to Texas Parks and Wildlife. The collector checks robots.txt and scans HTML for HVAC keywords. It can miss PDF-only details and changed layouts. Verify ZIPs, closing times and addenda with the issuer. Manual portal links are separate from collected notices.
 
-This is a local prototype without shared accounts or real bid delivery. Keep the server on localhost. Never publish private feed content or commit secrets.
+This prototype has account-specific workspaces and simulated bids. Keep the server on localhost. Never publish private feed content or commit secrets.
 
 ## Tests
 
-Run from the repository root with the web app running for the browser check.
+Run from the repository root after installing both requirements files. Tests use isolated databases and simulated sign-in.
 
 ```powershell
 py -3 pipeline/test_collect.py
 py -3 pipeline/test_publish.py
 py -3 -m pip install playwright
 py -3 -m playwright install chromium
+py -3 tests/auth.py
 py -3 tests/browser.py
 ```
 

@@ -1,16 +1,25 @@
 services:
   webapp:
-    image: python:3.12-slim
+    build: ./webapp
     working_dir: /app
     command: python webapp/server.py
     environment:
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:8080}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      LINKEDIN_CLIENT_ID: ${LINKEDIN_CLIENT_ID:-}
+      LINKEDIN_CLIENT_SECRET: ${LINKEDIN_CLIENT_SECRET:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_CLIENT_SECRET: ${APPLE_CLIENT_SECRET:-}
       BIND: 0.0.0.0
     ports: ["127.0.0.1:8080:8080"]
     volumes:
-      - ./webapp:/app/webapp:ro
+      - accounts:/app/private
       - ./data:/app/data:ro
   ingestion:
     build: ./pipeline
     profiles: [jobs]
     volumes:
       - ./data:/app/data
+volumes:
+  accounts:

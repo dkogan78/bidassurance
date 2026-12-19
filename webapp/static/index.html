@@ -4,10 +4,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BidAssurance</title>
 <link rel="stylesheet" href="/styles.css">
-<header><nav><b class="brand"><svg width="34" height="36" viewBox="0 0 34 36"><path fill="#087763" d="M1 5L17 0 33 5V17Q32 28 17 36Q2 28 1 17Z"/><path d="M8 17L15 23 26 11" fill="none" stroke="white" stroke-width="4"/></svg>BidAssurance</b>
-<div class="tabs"><small>WORKSPACE</small><button id="find">Find jobs</button> <button id="publicBtn">Public bids</button> <button id="mine">My bids</button></div><div class="identity"><b>AT</b><span>Austin HVAC<br><small>Contractor demo</small></span></div></nav></header>
+<div role="alert" id="syncError"></div><header><nav><b class="brand"><svg width="34" height="36" viewBox="0 0 34 36"><path fill="#087763" d="M1 5L17 0 33 5V17Q32 28 17 36Q2 28 1 17Z"/><path d="M8 17L15 23 26 11" fill="none" stroke="white" stroke-width="4"/></svg>BidAssurance</b>
+<div class="tabs"><small>WORKSPACE</small><button id="find">Find jobs</button> <button id="publicBtn">Public bids</button> <button id="mine">My bids</button></div><form class="account" method="post" action="/logout">
+  <b>{{ user.label }}</b>
+  <input type="hidden" name="csrf" value="{{ user.csrf }}">
+  <button>Sign out</button>
+</form></nav></header>
 <main id="board">
-<div class="hero"><small>AUSTIN, TEXAS &nbsp; / &nbsp; DEMO</small><h1 id="heading"></h1><p>Explore sample projects and prepare bids in this browser.</p>
+<div class="hero"><small>AUSTIN, TEXAS &nbsp; / &nbsp; DEMO</small><h1 id="heading"></h1><p>Explore sample projects and prepare bids in your account.</p>
 <svg viewBox="0 0 200 200" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="100" cy="100" r="92"/><circle cx="100" cy="100" r="81"/><circle cx="100" cy="100" r="10"/><g id="blade"><path d="M94 91Q48 18 119 24Q155 31 131 52Q110 66 105 91Z" fill="#255468"/></g><use href="#blade" transform="rotate(90 100 100)"/><use href="#blade" transform="rotate(180 100 100)"/><use href="#blade" transform="rotate(270 100 100)"/></svg></div>
 <section class="metrics">
 <div>Listed jobs<strong id="available"></strong></div>
